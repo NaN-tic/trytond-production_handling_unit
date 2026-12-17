@@ -8,6 +8,14 @@ from trytond.pyson import Eval
 from trytond.transaction import Transaction
 
 
+HANDLING_UNIT_MODES = [
+    ('none', 'Do Not Request'),
+    ('input', 'Enter Container'),
+    ('previous', 'Retrieve Container from Completed Cycle'),
+    ('transfer', 'Retrieve Container and Close Open Cycle'),
+    ]
+
+
 class OperationHandlingUnit(ModelSQL, ModelView):
     'Operation Handling Unit Configuration'
     __name__ = 'production.operation.handling_unit'
@@ -15,10 +23,8 @@ class OperationHandlingUnit(ModelSQL, ModelView):
     operation = fields.Many2One('production.routing.operation', 'Operation',
         required=True, ondelete='CASCADE')
     company = fields.Many2One('company.company', 'Company', required=True)
-    mode = fields.Selection([
-        ('none', 'Do Not Request'), ('input', 'Enter Container'),
-        ('previous', 'Retrieve Previous Container'),
-        ], 'Handling Unit Behaviour', required=True)
+    mode = fields.Selection(
+        HANDLING_UNIT_MODES, 'Handling Unit Behaviour', required=True)
     handling_unit = fields.Many2One('production.handling_unit', 'Handling Unit',
         domain=[('company', '=', Eval('company', -1))], depends=['company'])
     number_required = fields.Boolean('Container Number Required')

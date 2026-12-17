@@ -5,7 +5,9 @@ from sql.conditionals import Coalesce
 from trytond.model import ModelSQL, fields
 from trytond.pool import Pool, PoolMeta
 from trytond.pyson import Eval
-from trytond.transaction import Transaction
+from trytond.transaction import Transaction, check_access
+
+from .policy import HANDLING_UNIT_MODES
 
 
 class RoutingOperationHandlingUnitSource(ModelSQL):
@@ -27,10 +29,76 @@ class RoutingOperation(metaclass=PoolMeta):
         'production.operation.handling_unit', 'operation',
         'Handling Unit Configuration')
 
+    _company_states = {'readonly': ~Eval('context', {}).get('company')}
+    handling_unit_mode = fields.Function(fields.Selection(
+            HANDLING_UNIT_MODES, 'Handling Unit Behaviour', required=True,
+            states=_company_states),
+        'get_company_policy', setter='set_company_policy')
+    handling_unit = fields.Function(fields.Many2One(
+            'production.handling_unit', 'Handling Unit',
+            domain=[('company', '=', Eval('context', {}).get('company', -1))],
+            states=_company_states),
+        'get_company_policy', setter='set_company_policy')
+    handling_unit_number_required = fields.Function(fields.Boolean(
+            'Container Number Required', states=_company_states),
+        'get_company_policy', setter='set_company_policy')
+    handling_unit_uom = fields.Function(fields.Many2One(
+            'product.uom', 'UoM', help='Leave empty to use the production unit.',
+            states=_company_states),
+        'get_company_policy', setter='set_company_policy')
+    show_missing_units = fields.Function(fields.Boolean(
+            'Request Missing Units', states=_company_states),
+        'get_company_policy', setter='set_company_policy')
+
     handling_unit_source_operations = fields.Many2Many(
         'production.routing.operation-handling_unit.source',
         'operation', 'source_operation',
         'Operations to Retrieve Cycles From')
+
+    _policy_fields = {
+        'handling_unit_mode': 'mode',
+        'handling_unit': 'handling_unit',
+        'handling_unit_number_required': 'number_required',
+        'handling_unit_uom': 'uom',
+        'show_missing_units': 'show_missing_units',
+        }
+
+    @staticmethod
+    def default_handling_unit_mode():
+        return 'none'
+
+    def get_company_policy(self, name):
+        company = Transaction().context.get('company')
+        policy = next((p for p in self.handling_unit_configurations
+                if p.company.id == company), None)
+        if policy:
+            return getattr(policy, self._policy_fields[name])
+        if name == 'handling_unit_mode':
+            return 'none'
+        if name in {'handling_unit_number_required', 'show_missing_units'}:
+            return False
+
+    @classmethod
+    @check_access
+    def set_company_policy(cls, operations, name, value):
+        Configuration = Pool().get('production.operation.handling_unit')
+        company = Transaction().context.get('company')
+        field = cls._policy_fields[name]
+        configurations = []
+        for operation in operations:
+            policy = next((p for p in operation.handling_unit_configurations
+                    if p.company.id == company), None)
+            if not policy:
+                # Creating an operation supplies default values even when
+                # no handling unit was configured.
+                if not value or (field == 'mode' and value == 'none'):
+                    continue
+                policy = Configuration(operation=operation, company=company,
+                    mode='none')
+            setattr(policy, field, value)
+            configurations.append(policy)
+        if configurations:
+            Configuration.save(configurations)
 
 
 class RoutingStep(metaclass=PoolMeta):
@@ -41,10 +109,8 @@ class RoutingStep(metaclass=PoolMeta):
         depends=['handling_unit_mode'])
     show_handling_unit_values = fields.Boolean('Show Handling Unit Values')
     handling_unit_mode = fields.Selection([
-        ('inherit', 'Inherit from Operation'), ('none', 'Do Not Request'),
-        ('input', 'Enter Container'),
-        ('previous', 'Retrieve Previous Container'),
-        ], 'Handling Unit Behaviour', required=True)
+        ('inherit', 'Inherit from Operation'),
+        ] + HANDLING_UNIT_MODES, 'Handling Unit Behaviour', required=True)
     handling_unit_number_required = fields.Boolean('Container Number Required',
         states={'invisible': Eval('handling_unit_mode') == 'inherit'},
         depends=['handling_unit_mode'])
