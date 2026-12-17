@@ -32,9 +32,46 @@ class TestHandlingUnitPolicy(unittest.TestCase):
         operation = Operation(name='Forming')
         operation.save()
         Configuration = Model.get('production.operation.handling_unit')
-        configuration = Configuration(operation=operation, company=company,
-            mode='input', handling_unit=container, number_required=True)
-        configuration.save()
+        Uom = Model.get('product.uom')
+        unit, = Uom.find([('name', '=', 'Unit')])
+        operation.handling_unit_mode = 'input'
+        operation.handling_unit = container
+        operation.handling_unit_number_required = True
+        operation.handling_unit_uom = unit
+        operation.show_missing_units = True
+        operation.save()
+        configuration, = Configuration.find([('operation', '=', operation.id)])
+        self.assertEqual(configuration.company, company)
+        self.assertEqual(configuration.mode, 'input')
+        self.assertEqual(configuration.handling_unit, container)
+        self.assertTrue(configuration.number_required)
+        self.assertEqual(configuration.uom, unit)
+        self.assertTrue(configuration.show_missing_units)
+
+        Company = Model.get('company.company')
+        Party = Model.get('party.party')
+        party = Party(name='Second bakery')
+        party.save()
+        second = Company(party=party, currency=company.currency)
+        second.save()
+        user = Model.get('res.user')(config.user)
+        user.companies.append(second)
+        user.company_filter = 'all'
+        user.save()
+        with config.set_context(company=second.id):
+            other = Operation(operation.id)
+            self.assertEqual(other.handling_unit_mode, 'none')
+            self.assertIsNone(other.handling_unit)
+            other.handling_unit_mode = 'previous'
+            other.save()
+            other.reload()
+            self.assertEqual(other.handling_unit_mode, 'previous')
+        operation.reload()
+        self.assertEqual(operation.handling_unit_mode, 'input')
+        self.assertEqual(operation.handling_unit, container)
+        self.assertEqual(operation.handling_unit_uom, unit)
+        self.assertTrue(operation.handling_unit_number_required)
+        self.assertTrue(operation.show_missing_units)
         Routing = Model.get('production.routing')
         routing = Routing(name='Common routing')
         routing.steps.new(operation=operation)
@@ -48,8 +85,6 @@ class TestHandlingUnitPolicy(unittest.TestCase):
         child.save()
         Other = Category(name='Other category')
         Other.save()
-        Uom = Model.get('product.uom')
-        unit, = Uom.find([('name', '=', 'Unit')])
         Template = Model.get('product.template')
         template = Template(name='Bread', type='goods', default_uom=unit,
             categories=[Category(child.id)])
@@ -110,8 +145,13 @@ class TestHandlingUnitPolicy(unittest.TestCase):
                 _get_handling_unit_from_work(work))
         step.handling_unit_mode = 'inherit'
         step.save()
-        configuration.mode = 'none'
-        configuration.save()
+        operation.handling_unit_mode = 'none'
+        operation.save()
+        configuration.reload()
+        self.assertEqual(configuration.mode, 'none')
+        with config.set_context(company=second.id):
+            self.assertEqual(Operation(operation.id).handling_unit_mode,
+                'previous')
         with Transaction().start(DB_NAME, 1, context=config.context):
             pool = Pool()
             work = pool.get('production.work')(

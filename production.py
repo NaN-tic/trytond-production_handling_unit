@@ -9,6 +9,8 @@ from trytond.pool import Pool, PoolMeta
 from trytond.pyson import Eval
 from trytond.transaction import Transaction
 
+from .policy import HANDLING_UNIT_MODES
+
 
 class HandlingUnit(ModelSQL, ModelView):
     'Handling Unit'
@@ -215,10 +217,8 @@ class Work(metaclass=PoolMeta):
 class WorkCycle(metaclass=PoolMeta):
     __name__ = 'production.work.cycle'
 
-    handling_unit_policy = fields.Selection([
-        ('none', 'Do Not Request'), ('input', 'Enter Container'),
-        ('previous', 'Retrieve Previous Container'),
-        ], 'Handling Unit Behaviour', readonly=True)
+    handling_unit_policy = fields.Selection(
+        HANDLING_UNIT_MODES, 'Handling Unit Behaviour', readonly=True)
     handling_unit_number_required = fields.Boolean(
         'Container Number Required', readonly=True)
     handling_unit_uom = fields.Many2One('product.uom', 'UoM', readonly=True)
@@ -426,7 +426,7 @@ class WorkCycle(metaclass=PoolMeta):
                         or cycle.handling_unit_number <= 0):
                     raise UserError(gettext(
                         'production_handling_unit.msg_policy_number_required'))
-                if policy['mode'] == 'previous':
+                if policy['mode'] in {'previous', 'transfer'}:
                     source = cycle.handling_unit_source_cycle
                     if (not source or source == cycle
                             or source.work.production != cycle.work.production

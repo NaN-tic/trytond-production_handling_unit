@@ -1,8 +1,19 @@
 <data>
     <xpath expr="/form" position="inside">
-        <separator name="handling_unit_configurations" colspan="4"/>
-        <field name="handling_unit_configurations" colspan="4"/>
-        <separator name="handling_unit_source_operations" colspan="4"/>
-        <field name="handling_unit_source_operations" colspan="4"/>
+        <notebook colspan="4">
+            <page name="handling_unit_configurations">
+                <label name="handling_unit_mode"/>
+                <field name="handling_unit_mode"/>
+                <label name="handling_unit"/>
+                <field name="handling_unit"/>
+                <label name="handling_unit_number_required"/>
+                <field name="handling_unit_number_required"/>
+                <label name="handling_unit_uom"/>
+                <field name="handling_unit_uom"/>
+                <label name="show_missing_units"/>
+                <field name="show_missing_units"/>
+                <field name="handling_unit_source_operations" colspan="4" height="180" yexpand="0"/>
+            </page>
+        </notebook>
     </xpath>
 </data>
