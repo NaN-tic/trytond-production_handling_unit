@@ -233,8 +233,12 @@ msgid "Enter Container"
 msgstr "Introducir recipiente"
 
 msgctxt "selection:production.operation.handling_unit,mode:"
-msgid "Retrieve Previous Container"
-msgstr "Recuperar recipiente anterior"
+msgid "Retrieve Container from Completed Cycle"
+msgstr "Recuperar recipiente de ciclo finalizado"
+
+msgctxt "selection:production.operation.handling_unit,mode:"
+msgid "Retrieve Container and Close Open Cycle"
+msgstr "Recuperar recipiente y cerrar ciclo abierto"
 
 msgctxt "selection:production.routing.step,handling_unit_mode:"
 msgid "Do Not Request"
@@ -245,8 +249,12 @@ msgid "Enter Container"
 msgstr "Introducir recipiente"
 
 msgctxt "selection:production.routing.step,handling_unit_mode:"
-msgid "Retrieve Previous Container"
-msgstr "Recuperar recipiente anterior"
+msgid "Retrieve Container from Completed Cycle"
+msgstr "Recuperar recipiente de ciclo finalizado"
+
+msgctxt "selection:production.routing.step,handling_unit_mode:"
+msgid "Retrieve Container and Close Open Cycle"
+msgstr "Recuperar recipiente y cerrar ciclo abierto"
 
 msgctxt "selection:production.routing.step,handling_unit_mode:"
 msgid "Inherit from Operation"
@@ -261,8 +269,12 @@ msgid "Enter Container"
 msgstr "Introducir recipiente"
 
 msgctxt "selection:production.work.cycle,handling_unit_policy:"
-msgid "Retrieve Previous Container"
-msgstr "Recuperar recipiente anterior"
+msgid "Retrieve Container from Completed Cycle"
+msgstr "Recuperar recipiente de ciclo finalizado"
+
+msgctxt "selection:production.work.cycle,handling_unit_policy:"
+msgid "Retrieve Container and Close Open Cycle"
+msgstr "Recuperar recipiente y cerrar ciclo abierto"
 
 msgctxt "model:ir.message,text:msg_policy_unique"
 msgid "Only one handling unit configuration is allowed per operation and company."
@@ -311,3 +323,43 @@ msgstr "Selecciona un ciclo anterior con el mismo recipiente y producción."
 msgctxt "field:production.work.cycle,handling_unit_source_cycle:"
 msgid "Source Container Cycle"
 msgstr "Ciclo de origen del recipiente"
+
+msgctxt "field:production.routing.operation,handling_unit_mode:"
+msgid "Handling Unit Behaviour"
+msgstr "Comportamiento de la unidad de manipulación"
+
+msgctxt "field:production.routing.operation,handling_unit:"
+msgid "Handling Unit"
+msgstr "Unidad de manipulación"
+
+msgctxt "field:production.routing.operation,handling_unit_number_required:"
+msgid "Container Number Required"
+msgstr "Número de recipiente obligatorio"
+
+msgctxt "field:production.routing.operation,handling_unit_uom:"
+msgid "UoM"
+msgstr "UdM"
+
+msgctxt "field:production.routing.operation,show_missing_units:"
+msgid "Request Missing Units"
+msgstr "Pedir unidades faltantes"
+
+msgctxt "selection:production.routing.operation,handling_unit_mode:"
+msgid "Do Not Request"
+msgstr "No pedir"
+
+msgctxt "selection:production.routing.operation,handling_unit_mode:"
+msgid "Enter Container"
+msgstr "Introducir recipiente"
+
+msgctxt "selection:production.routing.operation,handling_unit_mode:"
+msgid "Retrieve Container from Completed Cycle"
+msgstr "Recuperar recipiente de ciclo finalizado"
+
+msgctxt "selection:production.routing.operation,handling_unit_mode:"
+msgid "Retrieve Container and Close Open Cycle"
+msgstr "Recuperar recipiente y cerrar ciclo abierto"
+
+msgctxt "help:production.routing.operation,handling_unit_uom:"
+msgid "Leave empty to use the production unit."
+msgstr "Dejar vacío para usar la unidad de la producción."
