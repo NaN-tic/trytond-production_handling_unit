@@ -48,6 +48,19 @@ class OperationHandlingUnit(ModelSQL, ModelView):
             ('operation_company_unique', Unique(table, table.operation,
                 table.company), 'production_handling_unit.msg_policy_unique')]
 
+    def get_rec_name(self, name):
+        parts = []
+        if self.mode:
+            field = type(self).mode
+            parts.append(field.translated().__get__(self, type(self)))
+        if self.operation:
+            parts.append(self.operation.rec_name)
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('operation.rec_name', *clause[1:])]
+
 
 class StepHandlingUnitException(ModelSQL, ModelView):
     'Step Handling Unit Exception'
@@ -100,6 +113,15 @@ class StepHandlingUnitException(ModelSQL, ModelView):
                     raise UserError(gettext(
                         'production_handling_unit.msg_exception_conflict',
                         step=step.rec_name))
+
+    def get_rec_name(self, name):
+        if self.step:
+            return self.step.rec_name
+        return super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('step.rec_name', *clause[1:])]
 
 
 class ExceptionProduct(ModelSQL):
