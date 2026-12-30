@@ -363,3 +363,56 @@ msgstr "Recuperar recipient i tancar el cicle obert"
 msgctxt "help:production.routing.operation,handling_unit_uom:"
 msgid "Leave empty to use the production unit."
 msgstr "Deixeu-ho buit per utilitzar la unitat de la producció."
+
+msgctxt "field:production.step.hu.exception-category,category:"
+msgid "Category"
+msgstr "Categoria"
+
+msgctxt "field:production.step.hu.exception-category,exception:"
+msgid "Exception"
+msgstr "Excepció"
+
+msgctxt "field:production.step.hu.exception-product,exception:"
+msgid "Exception"
+msgstr "Excepció"
+
+msgctxt "field:production.step.hu.exception-product,product:"
+msgid "Product"
+msgstr "Producte"
+
+msgctxt "field:production.work,routing_step:"
+msgid "Routing Step"
+msgstr "Pas de la ruta"
+
+msgctxt "model:ir.rule.group,name:rule_group_operation_hu_company"
+msgid "User in companies"
+msgstr "Usuari de les empreses"
+
+msgctxt "model:production.handling_unit,string:"
+msgid "Production Handling Unit"
+msgstr "Unitat de manipulació"
+
+msgctxt "model:production.operation.handling_unit,string:"
+msgid "Production Operation Handling Unit"
+msgstr "Unitat de manipulació de l'operació"
+
+msgctxt "model:production.routing.operation-handling_unit.source,string:"
+msgid "Production Routing Operation - Handling Unit Source"
+msgstr ""
+"Relació entre operació i operació d'origen de la unitat de manipulació"
+
+msgctxt "model:production.step.handling_unit.exception,string:"
+msgid "Production Step Handling Unit Exception"
+msgstr "Excepció d'unitat de manipulació del pas de producció"
+
+msgctxt "model:production.step.hu.exception-category,string:"
+msgid "Production Step Hu Exception - Category"
+msgstr "Excepció d'unitat de manipulació - Categoria"
+
+msgctxt "model:production.step.hu.exception-product,string:"
+msgid "Production Step Hu Exception - Product"
+msgstr "Excepció d'unitat de manipulació - Producte"
+
+msgctxt "model:production.work.center.handling_unit.assignment,string:"
+msgid "Production Work Center Handling Unit Assignment"
+msgstr "Assignació d'unitat de manipulació per centre de treball"
